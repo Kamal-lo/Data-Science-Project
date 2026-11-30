@@ -16,3 +16,17 @@ def health():
         db_ok = conn.execute(text("SELECT 1")).scalar() == 1
     redis_ok = redis.from_url(settings.redis_url).ping()
     return {"db": db_ok, "redis": redis_ok}
+
+
+@app.get("/tenders")
+def list_tenders():
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("""
+                SELECT id, reference, buyer_name, subject, submission_deadline
+                FROM tenders
+                ORDER BY created_at DESC, id DESC
+                LIMIT 20
+            """)
+        ).mappings()
+        return [dict(row) for row in rows]
