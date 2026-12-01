@@ -1,0 +1,11 @@
+**
+!P6_devops_infrastructure/socle_t08/requirements.txt
+!P6_devops_infrastructure/socle_t08/app/
+!P6_devops_infrastructure/socle_t08/app/**
+!shared/schemas/company_profile_model.py
+**/__pycache__/
+!P2_nlp_extraction/__init__.py
+!P2_nlp_extraction/document_ingestion/
+!P2_nlp_extraction/document_ingestion/**
+!P2_nlp_extraction/scripts/ocr_common.py
+**/*.pyc
