@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -23,23 +23,30 @@ services:
       retries: 10
 
   api:
-    build: .
+    build:
+      context: ../..
+      dockerfile: P6_devops_infrastructure/socle_t08/Dockerfile
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     env_file: .env
     ports: ["8000:8000"]
-    volumes: [./app:/code/app]
+    volumes:
+      - "./app:/code/app"
+      - "p2_outputs:/code/P2_nlp_extraction/outputs"
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
 
   worker:
-    build: .
+    build:
+      context: ../..
+      dockerfile: P6_devops_infrastructure/socle_t08/Dockerfile
     command: celery -A app.celery_app worker --loglevel=info
     env_file: .env
-    volumes: [./app:/code/app]
+    volumes: ["./app:/code/app"]
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
 
 volumes:
   pgdata:
+  p2_outputs:
